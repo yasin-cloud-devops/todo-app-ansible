@@ -1,3 +1,5 @@
 #SPDX-License-Identifier: MIT-0
 ---
-# vars file for postgre
+container_path: /home/ec2-user/postgresql
+container_name: cw_postgre
+image_name: clarusway/postgre

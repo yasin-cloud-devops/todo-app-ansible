@@ -5,3 +5,11 @@
   become: true
   roles:
     - docker
+
+- name: Install Docker
+  hosts: _ansible_postgresql
+  become: true
+  vars_files:
+  - secret.yml
+  roles:
+    - postgre
