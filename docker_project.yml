@@ -103,3 +103,102 @@
           POSTGRES_PASSWORD: "{{ db_password }}"
         volumes:
           - /db-data:/var/lib/postgresql/data
+
+# -----------------------------------
+- name: Configure the Node.js node
+  hosts: _ansible_nodejs
+  become: true
+  vars_files:
+    - secret.yml
+  vars:
+    container_path: /home/ec2-user/nodejs
+    container_name: cw_nodejs
+    image_name: clarusway/nodejs
+  tasks:
+    - name: Copy the files of the container {{ container_name }}
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/ansible-project/nodejs/"
+        dest: "{{ container_path }}"
+
+    - name: Write .env from the inventory (and the vault)
+      ansible.builtin.template:
+        src: templates/server.env.j2
+        dest: "{{ container_path }}/.env"
+        mode: "0600"
+
+    - name: Remove the old container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        state: absent
+        force_kill: true
+
+    - name: Remove the old image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        state: absent
+
+    - name: Build the image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        build:
+          path: "{{ container_path }}"
+        source: build
+        state: present
+
+    - name: Run the container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "5000:5000"
+
+# -----------------------------------
+
+- name: Configure the React node
+  hosts: _ansible_react
+  become: true
+  vars:
+    container_path: /home/ec2-user/react
+    container_name: cw_react
+    image_name: clarusway/react
+  tasks:
+    - name: Copy the files of the container {{ container_name }}
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/ansible-project/react/"
+        dest: "{{ container_path }}"
+
+    - name: Write .env from the inventory
+      ansible.builtin.template:
+        src: templates/client.env.j2
+        dest: "{{ container_path }}/.env"
+        mode: "0644"
+
+    - name: Remove the old container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        state: absent
+        force_kill: true
+
+    - name: Remove the old image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        state: absent
+
+    - name: Build the image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        build:
+          path: "{{ container_path }}"
+        source: build
+        state: present
+
+    - name: Run the container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "3000:3000"
