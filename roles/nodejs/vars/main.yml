@@ -1,3 +1,5 @@
 #SPDX-License-Identifier: MIT-0
 ---
-# vars file for nodejs
+container_path: /home/ec2-user/nodejs
+container_name: cw_nodejs
+image_name: clarusway/nodejs
