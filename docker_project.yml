@@ -54,3 +54,52 @@
     - name: Show the Docker version
       ansible.builtin.debug:
         var: docker_version.stdout_lines
+
+# -----------------------------------
+
+- name: Configure the PostgreSQL node
+  hosts: _ansible_postgresql
+  become: true
+  vars_files:
+    - secret.yml
+  vars:
+    container_path: /home/ec2-user/postgresql
+    container_name: cw_postgre
+    image_name: clarusway/postgre
+  tasks:
+    - name: Copy the files of the container {{ container_name }}
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/ansible-project/postgres/"
+        dest: "{{ container_path }}"
+
+    - name: Remove the old container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        state: absent
+        force_kill: true
+
+    - name: Remove the old image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        state: absent
+
+    - name: Build the image {{ image_name }}
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        build:
+          path: "{{ container_path }}"
+        source: build
+        state: present
+
+    - name: Run the container {{ container_name }}
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "5432:5432"
+        env:
+          POSTGRES_PASSWORD: "{{ db_password }}"
+        volumes:
+          - /db-data:/var/lib/postgresql/data
