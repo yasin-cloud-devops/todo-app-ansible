@@ -22,6 +22,7 @@ app.get("/todos", async (req, res) => {
 });
 
 // get a todo
+// test
 app.get("/todos/:id", async (req, res) => {
   const { id } = req.params;
 
