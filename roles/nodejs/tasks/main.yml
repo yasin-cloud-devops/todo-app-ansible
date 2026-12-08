@@ -4,23 +4,14 @@
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/ansible-project/nodejs/"
     dest: "{{ container_path }}"
+  register: app_files
 
 - name: Write .env from the inventory (and the vault)
   ansible.builtin.template:
     src: templates/server.env.j2
     dest: "{{ container_path }}/.env"
     mode: "0600"
-
-- name: Remove the old container {{ container_name }}
-  community.docker.docker_container:
-    name: "{{ container_name }}"
-    state: absent
-    force_kill: true
-
-- name: Remove the old image {{ image_name }}
-  community.docker.docker_image:
-    name: "{{ image_name }}"
-    state: absent
+  register: env_file
 
 - name: Build the image {{ image_name }}
   community.docker.docker_image:
@@ -29,6 +20,7 @@
       path: "{{ container_path }}"
     source: build
     state: present
+    force_source: "{{ app_files.changed or env_file.changed }}"
 
 - name: Run the container {{ container_name }}
   community.docker.docker_container:
