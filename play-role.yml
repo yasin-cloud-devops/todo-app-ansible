@@ -1,0 +1,29 @@
+---
+# Group 3: the same project with roles. This file only says WHICH role runs WHERE.
+- name: Install Docker
+  hosts: _development
+  become: true
+  roles:
+    - docker
+
+- name: PostgreSQL
+  hosts: _ansible_postgresql
+  become: true
+  vars_files:
+    - secret.yml
+  roles:
+    - postgre
+
+- name: Node.js
+  hosts: _ansible_nodejs
+  become: true
+  vars_files:
+    - secret.yml
+  roles:
+    - nodejs
+
+- name: React
+  hosts: _ansible_react
+  become: true
+  roles:
+    - react
