@@ -3,17 +3,7 @@
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/ansible-project/postgres/"
     dest: "{{ container_path }}"
-
-- name: Remove the old container {{ container_name }}
-  community.docker.docker_container:
-    name: "{{ container_name }}"
-    state: absent
-    force_kill: true
-
-- name: Remove the old image {{ image_name }}
-  community.docker.docker_image:
-    name: "{{ image_name }}"
-    state: absent
+  register: app_files
 
 - name: Build the image {{ image_name }}
   community.docker.docker_image:
@@ -22,6 +12,7 @@
       path: "{{ container_path }}"
     source: build
     state: present
+    force_source: "{{ app_files.changed }}"
 
 - name: Run the container {{ container_name }}
   community.docker.docker_container:
