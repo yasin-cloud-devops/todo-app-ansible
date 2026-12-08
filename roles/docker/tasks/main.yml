@@ -3,8 +3,6 @@
 # Play 1 installs Docker on all worker nodes, plays 2-4 run one container each.
 
 - name: Install Docker on every worker node
-  hosts: _development
-  become: true
   tasks:
     - name: Remove old Docker and Podman packages
       ansible.builtin.dnf:
