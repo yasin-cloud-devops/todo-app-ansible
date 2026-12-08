@@ -1,0 +1,7 @@
+---
+# Group 3: the same project with roles. This file only says WHICH role runs WHERE.
+- name: Install Docker
+  hosts: _development
+  become: true
+  roles:
+    - docker

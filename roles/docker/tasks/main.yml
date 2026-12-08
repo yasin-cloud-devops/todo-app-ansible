@@ -1,0 +1,17 @@
+#SPDX-License-Identifier: MIT-0
+---
+ - name : Remove old Docker and Podman packages
+   ansible.builtin.dnf:
+    name: "{{ item }}"
+    state: absent
+    loop:
+      - docker
+      - docker-client
+      - docker-client-latest
+      - docker-common
+      - docker-latest
+      - docker-latest-logrotate
+      - docker-logrotate
+      - docker-engine
+      - podman
+      - runc
