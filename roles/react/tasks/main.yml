@@ -1,3 +1,40 @@
 #SPDX-License-Identifier: MIT-0
 ---
-# tasks file for react
+- name: Configure the React node
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/ansible-project/react/"
+    dest: "{{ container_path }}"
+
+- name: Write .env from the inventory
+  ansible.builtin.template:
+    src: templates/client.env.j2
+    dest: "{{ container_path }}/.env"
+    mode: "0644"
+
+- name: Remove the old container {{ container_name }}
+  community.docker.docker_container:
+    name: "{{ container_name }}"
+    state: absent
+    force_kill: true
+
+- name: Remove the old image {{ image_name }}
+  community.docker.docker_image:
+    name: "{{ image_name }}"
+    state: absent
+
+- name: Build the image {{ image_name }}
+  community.docker.docker_image:
+    name: "{{ image_name }}"
+    build:
+      path: "{{ container_path }}"
+    source: build
+    state: present
+
+- name: Run the container {{ container_name }}
+  community.docker.docker_container:
+    name: "{{ container_name }}"
+    image: "{{ image_name }}"
+    state: started
+    restart_policy: always
+    ports:
+      - "3000:3000"

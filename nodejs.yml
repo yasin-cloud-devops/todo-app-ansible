@@ -1,5 +1,5 @@
 ---
-- name: Install Docker
+- name: Node.js Application
   hosts: _ansible_nodejs
   become: true
   vars_files:

@@ -1,0 +1,6 @@
+---
+- name: React Application
+  hosts: _ansible_react
+  become: true
+  roles:
+    - react
