@@ -1,0 +1,25 @@
+# prod environment: only the differences from docker-compose.yml
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file env/prod.env up -d --build
+name: todo-prod
+
+# prod: always restart, and keep the log files small (the disk must not fill up)
+x-prod: &prod
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  postgres:
+    <<: *prod
+    image: todo-postgres:prod
+
+  nodejs:
+    <<: *prod
+    image: todo-nodejs:prod
+
+  react:
+    <<: *prod
+    image: todo-react:prod

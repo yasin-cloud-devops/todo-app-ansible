@@ -1,0 +1,16 @@
+# preprod environment: only the differences from docker-compose.yml
+#   docker compose -f docker-compose.yml -f docker-compose.preprod.yml --env-file env/preprod.env up -d --build
+name: todo-preprod
+
+services:
+  postgres:
+    image: todo-postgres:preprod
+    restart: unless-stopped # comes back after a reboot, unless you stopped it
+
+  nodejs:
+    image: todo-nodejs:preprod
+    restart: unless-stopped
+
+  react:
+    image: todo-react:preprod
+    restart: unless-stopped

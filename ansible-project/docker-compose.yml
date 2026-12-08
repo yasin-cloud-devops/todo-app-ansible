@@ -1,0 +1,52 @@
+# Todo app: PostgreSQL + Node.js API + React, all three on ONE node.
+# This file has the parts that are the same in every environment.
+# The environment files (docker-compose.<env>.yml) add only the differences.
+#
+# Run on the node of the environment (example: prod):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file env/prod.env up -d --build
+# --build rebuilds the images; Compose recreates only the containers whose image or settings changed.
+
+services:
+  postgres:
+    build: ./postgres
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set, see env/<env>.env}
+    # No ports: only the nodejs container reaches it, over the Compose network.
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # init.sql creates the clarustodo database on the first start
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clarustodo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nodejs:
+    build: ./nodejs
+    environment:
+      SERVER_PORT: 5000
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set, see env/<env>.env}
+      DB_NAME: clarustodo
+      DB_HOST: postgres # the service name is the host name on the Compose network
+      DB_PORT: 5432
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  react:
+    build: ./react
+    environment:
+      # The browser calls the API, so this is the PUBLIC IP of this node.
+      REACT_APP_BASE_URL: http://${PUBLIC_IP:?PUBLIC_IP is not set, see env/<env>.env}:5000/
+    ports:
+      - "3000:3000"
+    # react-scripts start stops when its input closes; keep stdin open in the container
+    stdin_open: true
+    depends_on:
+      - nodejs
+
+volumes:
+  db-data:

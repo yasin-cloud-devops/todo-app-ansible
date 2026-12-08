@@ -7,14 +7,19 @@ filters:
   tag:stack: ansible_project
   instance-state-name: running
 
-# Host names from the Name tag: ansible_control, ansible_postgresql ...
+# Host names from the Name tag: ansible_control, ansible_test, ansible_preprod, ansible_prod
 hostnames:
   - tag:Name
 
-# Groups from tags: _ansible_postgresql, _ansible_nodejs, _ansible_react, _ansible_control, _development
+# Groups from tags: _ansible_control, _ansible_test, _ansible_preprod, _ansible_prod (Name)
+# and _test, _preprod, _prod (environment)
 keyed_groups:
   - key: tags.Name
   - key: tags.environment
+
+# app_nodes: every environment node (the todo app runs on them with Docker Compose)
+groups:
+  app_nodes: tags.get('environment') in ['test', 'preprod', 'prod']
 
 # Same VPC: connect over the private IP
 compose:

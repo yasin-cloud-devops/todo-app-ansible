@@ -1,3 +1,7 @@
 #SPDX-License-Identifier: MIT-0
 ---
-# defaults file for postgre
+# Folder of the app on the node: docker-compose*.yml, env/, postgres/, nodejs/, react/
+app_dir: /home/ec2-user/todo-app
+
+# Environment of this node: the environment tag from Terraform (test, preprod, prod)
+app_env: "{{ tags.environment }}"

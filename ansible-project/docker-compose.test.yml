@@ -1,0 +1,16 @@
+# test environment: only the differences from docker-compose.yml
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml --env-file env/test.env up -d --build
+name: todo-test
+
+services:
+  postgres:
+    image: todo-postgres:test
+    restart: "no" # test: a stopped container stays stopped
+
+  nodejs:
+    image: todo-nodejs:test
+    restart: "no"
+
+  react:
+    image: todo-react:test
+    restart: "no"

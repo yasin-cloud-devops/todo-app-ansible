@@ -23,11 +23,16 @@
     dest: /etc/yum.repos.d/docker-ce.repo
     mode: "0644"
 
-- name: Install Docker and python3-requests (community.docker needs it)
+- name: Install Docker, the Compose plugin and the Python packages community.docker needs
   ansible.builtin.dnf:
     name:
       - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin # docker compose (community.docker.docker_compose_v2 runs it)
       - python3-requests
+      - python3-pyyaml
     state: present
 
 - name: Start Docker and enable it at boot

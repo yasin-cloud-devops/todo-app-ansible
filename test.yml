@@ -1,0 +1,16 @@
+---
+# The todo app on the test node (ansible_test): PostgreSQL, Node.js, React with Docker Compose.
+# Before: ansible-playbook docker-install.yml
+# Only one app: ansible-playbook test.yml --ask-vault-pass --tags nodejs
+- name: Todo app, test environment
+  hosts: _ansible_test
+  become: true
+  vars_files:
+    - secret.yml
+  roles:
+    - role: postgre
+      tags: postgres
+    - role: nodejs
+      tags: nodejs
+    - role: react
+      tags: react

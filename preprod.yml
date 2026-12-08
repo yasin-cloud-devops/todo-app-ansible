@@ -1,0 +1,16 @@
+---
+# The todo app on the preprod node (ansible_preprod): PostgreSQL, Node.js, React with Docker Compose.
+# Before: ansible-playbook docker-install.yml
+# Only one app: ansible-playbook preprod.yml --ask-vault-pass --tags nodejs
+- name: Todo app, preprod environment
+  hosts: _ansible_preprod
+  become: true
+  vars_files:
+    - secret.yml
+  roles:
+    - role: postgre
+      tags: postgres
+    - role: nodejs
+      tags: nodejs
+    - role: react
+      tags: react

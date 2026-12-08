@@ -1,28 +1,28 @@
 ---
-- name: Configure the PostgreSQL node
+# PostgreSQL with Docker Compose. The same three steps in the postgre, nodejs and react roles,
+# only compose_service (vars/main.yml) is different.
+
+- name: Copy the app (compose files + postgres, nodejs, react folders)
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/ansible-project/postgres/"
-    dest: "{{ container_path }}"
-  register: app_files
+    src: "{{ playbook_dir }}/ansible-project/"
+    dest: "{{ app_dir }}"
+    mode: preserve
 
-- name: Build the image {{ image_name }}
-  community.docker.docker_image:
-    name: "{{ image_name }}"
-    build:
-      path: "{{ container_path }}"
-    source: build
-    state: present
-    force_source: "{{ app_files.changed }}"
+- name: Write the env file (public IP + database password) for {{ app_env }}
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/templates/compose.env.j2"
+    dest: "{{ app_dir }}/env/{{ app_env }}.env"
+    mode: "0600"
 
-- name: Run the container {{ container_name }}
-  community.docker.docker_container:
-    name: "{{ container_name }}"
-    image: "{{ image_name }}"
-    state: started
-    restart_policy: always
-    ports:
-      - "5432:5432"
-    env:
-      POSTGRES_PASSWORD: "{{ db_password }}"
-    volumes:
-      - /db-data:/var/lib/postgresql/data
+# --build: rebuild the image (unchanged layers come from the cache)
+# --no-deps: start ONLY this service; a container is recreated only if its image or settings changed
+- name: Start with Docker Compose the service {{ compose_service }}
+  ansible.builtin.command:
+    cmd: >-
+      docker compose
+      -f docker-compose.yml -f docker-compose.{{ app_env }}.yml
+      --env-file env/{{ app_env }}.env
+      up -d --build --no-deps {{ compose_service }}
+    chdir: "{{ app_dir }}"
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr"

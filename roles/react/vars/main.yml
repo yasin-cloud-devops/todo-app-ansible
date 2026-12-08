@@ -1,5 +1,4 @@
 #SPDX-License-Identifier: MIT-0
 ---
-container_path: /home/ec2-user/react
-container_name: cw_react
-image_name: clarusway/react
+# The service of this role in ansible-project/docker-compose.yml
+compose_service: react
